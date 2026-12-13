@@ -26,7 +26,8 @@ class LeadController extends Controller
             'activity' => 'nullable|exists:activity_types,id',
             'status' => 'nullable|in:New,Contacted,Email Sent,Converted,Lost',
             'city' => 'nullable|string|max:255',
-            'search' => 'nullable|string|max:255'
+            'search' => 'nullable|string|max:255',
+            'per_page' => 'nullable|integer|in:10,50,100',
         ]);
 
         $query = Lead::with(['country','activity']);
@@ -65,7 +66,8 @@ class LeadController extends Controller
             $query->where('status', $request->status);
         }
 
-        $leads = $query->latest()->paginate(10)->withQueryString();
+        $perPage = $request->input('per_page') ?? 10;
+        $leads = $query->latest()->paginate((int) $perPage)->withQueryString();
 
         $todayLeads = Lead::whereDate('created_at', Carbon::today())->count();
         $totalLeads = Lead::count();

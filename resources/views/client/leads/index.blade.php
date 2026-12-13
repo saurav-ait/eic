@@ -133,6 +133,19 @@
 
         </select>
 
+        <label for="per_page" class="muted small">Per Page</label>
+        <select name="per_page"
+                id="per_page"
+                class="filter-select"
+                onchange="this.form.submit()">
+            @foreach([10, 50, 100] as $pageSize)
+                <option value="{{ $pageSize }}"
+                    {{ request('per_page', 10) == $pageSize ? 'selected' : '' }}>
+                    {{ $pageSize }} Rows
+                </option>
+            @endforeach
+        </select>
+
         <button class="btn-primary">
             Filter
         </button>

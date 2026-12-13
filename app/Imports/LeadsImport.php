@@ -13,14 +13,14 @@ class LeadsImport implements ToModel, WithHeadingRow
     public function model(array $row)
     {
         return new Lead([
-            'company_name' => $this->firstValue($row, ['company_name', 'company', 'Company Name'], $row[0] ?? null),
-            'director' => $this->firstValue($row, ['director', 'Director'], $row[1] ?? null),
-            'phone' => $this->firstValue($row, ['phone', 'Phone'], $row[2] ?? null),
-            'email' => $this->firstValue($row, ['email', 'Email'], $row[3] ?? null),
-            'city' => $this->firstValue($row, ['city', 'City'], $row[4] ?? null),
+            'company_name' => $this->firstValue($row, ['company_name', 'company', 'company name', 'business name'], $row[0] ?? null),
+            'director' => $this->firstValue($row, ['director', 'director name', 'contact person'], $row[1] ?? null),
+            'phone' => $this->firstValue($row, ['phone', 'phone number', 'telephone', 'mobile'], $row[2] ?? null),
+            'email' => $this->firstValue($row, ['email', 'email address'], $row[3] ?? null),
+            'city' => $this->firstValue($row, ['city', 'town'], $row[4] ?? null),
             'address' => $this->firstValue($row, ['address', 'Address'], $row[5] ?? null),
-            'country_id' => $this->resolveForeignKey($row, ['country_id', 'country', 'Country'], Country::class, 6),
-            'activity_type_id' => $this->resolveForeignKey($row, ['activity_type_id', 'activity_type', 'Activity Type'], ActivityType::class, 7),
+            'country_id' => $this->resolveForeignKey($row, ['country_id', 'country', 'country name'], Country::class, 6),
+            'activity_type_id' => $this->resolveForeignKey($row, ['activity_type_id', 'activity_type', 'activity type'], ActivityType::class, 7),
             'status' => $this->normalizeStatus($this->firstValue($row, ['status', 'Status'], $row[8] ?? 'New')),
         ]);
     }
@@ -28,17 +28,21 @@ class LeadsImport implements ToModel, WithHeadingRow
     protected function firstValue(array $row, array $keys, $default = null)
     {
         foreach ($keys as $key) {
-            if (array_key_exists($key, $row) && $row[$key] !== null && $row[$key] !== '') {
-                return $row[$key];
-            }
+            $normalizedKey = $this->normalizeHeading($key);
 
-            $normalized = strtolower(str_replace([' ', '-', '/'], '_', $key));
-            if (array_key_exists($normalized, $row) && $row[$normalized] !== null && $row[$normalized] !== '') {
-                return $row[$normalized];
+            foreach ($row as $rowKey => $value) {
+                if ($this->normalizeHeading((string) $rowKey) === $normalizedKey && $value !== null && $value !== '') {
+                    return $value;
+                }
             }
         }
 
         return $default;
+    }
+
+    protected function normalizeHeading(string $heading): string
+    {
+        return strtolower(preg_replace('/[^a-z0-9]/i', '', $heading));
     }
 
     protected function resolveForeignKey(array $row, array $keys, string $modelClass, int $fallback)

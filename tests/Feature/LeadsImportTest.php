@@ -80,4 +80,27 @@ class LeadsImportTest extends TestCase
         $this->assertSame(1, $lead->country_id);
         $this->assertSame(1, $lead->activity_type_id);
     }
+
+    public function test_it_maps_common_alternate_headings_including_email_address(): void
+    {
+        $lead = (new LeadsImport)->model([
+            'Business Name' => 'Acme Ltd',
+            'Director Name' => 'Jane Doe',
+            'Phone Number' => '+33 1 00 00 00 00',
+            'Email Address' => 'jane@example.com',
+            'Town' => 'Paris',
+            'Address' => '1 Rue de la Paix',
+            'Country Name' => 'France',
+            'Activity Type' => 'Consulting',
+            'Status' => 'New',
+        ]);
+
+        $this->assertSame('Acme Ltd', $lead->company_name);
+        $this->assertSame('Jane Doe', $lead->director);
+        $this->assertSame('+33 1 00 00 00 00', $lead->phone);
+        $this->assertSame('jane@example.com', $lead->email);
+        $this->assertSame('Paris', $lead->city);
+        $this->assertSame(1, $lead->country_id);
+        $this->assertSame(1, $lead->activity_type_id);
+    }
 }
